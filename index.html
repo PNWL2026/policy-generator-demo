@@ -65,9 +65,39 @@
   .result-item { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
   .result-item .k { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .result-item .v { font-size: 1.15rem; margin-top: 3px; }
-  .pdf-preview { margin-top: 28px; background: #0a0a0c; border: 1px solid var(--border); border-radius: 12px; padding: 24px; font-family: Georgia, serif; }
-  .pdf-preview h3 { color: var(--gold); font-weight: 500; margin-bottom: 10px; }
-  .pdf-preview p { color: #d6d3d1; margin-bottom: 6px; font-size: 0.95rem; }
+  .pdf-preview { 
+    margin-top: 28px; 
+    background: #0a0a0c; 
+    border: 1px solid var(--border); 
+    border-radius: 12px; 
+    padding: 32px 28px; 
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .pdf-preview h3 { 
+    color: var(--gold); 
+    font-weight: 500; 
+    font-size: 1.4rem; 
+    margin-bottom: 18px; 
+    letter-spacing: -0.01em;
+  }
+  .pdf-preview .big-amount { 
+    font-size: 2.4rem; 
+    color: var(--gold); 
+    margin: 12px 0 20px; 
+    letter-spacing: -0.02em;
+  }
+  .pdf-preview p { 
+    color: #d6d3d1; 
+    margin-bottom: 8px; 
+    font-size: 1rem; 
+  }
+  .pdf-preview .disclaimer { 
+    margin-top: 20px; 
+    color: #a8a29e; 
+    font-size: 0.85rem; 
+    border-top: 1px solid rgba(201,168,106,0.2); 
+    padding-top: 14px; 
+  }
   @media (max-width: 720px) {
     .form-grid, .results-grid { grid-template-columns: 1fr; }
     header h1 { font-size: 1.8rem; }
@@ -321,15 +351,19 @@ function generateQuote() {
 function showPDF() {
   const name = document.getElementById('name').value || 'Client';
   const currency = document.getElementById('currency').value;
-  const coverage = document.getElementById('coverage').value || '—';
+  const coverage = document.getElementById('coverage').value || '0';
+  const termText = document.getElementById('term').selectedOptions[0].text;
+  const coverType = document.getElementById('coverType').selectedOptions[0].text;
+  const premium = document.getElementById('premium').textContent;
   document.getElementById('pdfPreview').innerHTML = `
     <h3>Illustrative Quote Summary</h3>
-    <p><strong>Prepared for:</strong> ${name}</p>
-    <p><strong>Life Cover:</strong> ${currency} ${Number(coverage).toLocaleString()}</p>
-    <p><strong>Term:</strong> ${document.getElementById('term').selectedOptions[0].text}</p>
-    <p><strong>Cover Type:</strong> ${document.getElementById('coverType').selectedOptions[0].text}</p>
-    <p><strong>Estimated Annual Premium:</strong> ${document.getElementById('premium').textContent}</p>
-    <p style="margin-top:14px; color:#a8a29e; font-size:0.88rem;">This is a preliminary illustration only. Final premium and terms are subject to full underwriting, medical evidence where required, and acceptance by the insurer. Terminal Illness benefit is included as standard.</p>
+    <p><strong>Prepared for</strong> ${name}</p>
+    <div class="big-amount">${currency} ${Number(coverage).toLocaleString()}</div>
+    <p><strong>Life Cover</strong></p>
+    <p><strong>Term:</strong> ${termText}</p>
+    <p><strong>Cover Type:</strong> ${coverType}</p>
+    <p><strong>Estimated Annual Premium:</strong> ${premium}</p>
+    <div class="disclaimer">This is a preliminary illustration only. Final premium and terms are subject to full underwriting, medical evidence where required, and acceptance by the insurer. Terminal Illness benefit is included as standard.</div>
   `;
   document.getElementById('pdfPreview').style.display = 'block';
   document.getElementById('pdfPreview').scrollIntoView({ behavior: 'smooth' });
