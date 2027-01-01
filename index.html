@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Policy Generator — Premium Quote</title>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --bg-elevated: #161618;
+    --bg-card: #1c1c1f;
+    --gold: #c9a86a;
+    --gold-soft: #d4b483;
+    --gold-dim: rgba(201, 168, 106, 0.15);
+    --text: #f4f1ea;
+    --text-muted: #a8a29e;
+    --border: rgba(201, 168, 106, 0.25);
+    --input-bg: #111113;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  header h1 span { color: var(--gold); }
+  header p { color: var(--text-muted); font-size: 1.05rem; }
+  .progress {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .progress-step {
+    width: 40px;
+    height: 4px;
+    background: #2a2a2e;
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+  .progress-step.active { background: var(--gold); }
+  .progress-step.done { background: var(--gold-soft); }
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+  }
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .subtitle { color: var(--text-muted); margin-bottom: 28px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.02em; }
+  input, select {
+    background: var(--input-bg);
+    border: 1px solid #2a2a2e;
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-dim);
+  }
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 32px;
+    gap: 12px;
+  }
+  button {
+    background: var(--gold);
+    color: #111;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  button:hover { background: var(--gold-soft); transform: translateY(-1px); }
+  button.secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid #2a2a2e;
+  }
+  button.secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .results-hero {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .results-hero .amount {
+    font-size: 3.2rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: -0.03em;
+  }
+  .results-hero .label { color: var(--text-muted); margin-top: 4px; }
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .result-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .result-item .k { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .result-item .v { font-size: 1.25rem; margin-top: 4px; }
+  .pdf-preview {
+    margin-top: 36px;
+    background: #0a0a0c;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    font-family: 'Georgia', serif;
+  }
+  .pdf-preview h3 { color: var(--gold); font-weight: 500; margin-bottom: 12px; }
+  .pdf-preview p { color: #d6d3d1; margin-bottom: 8px; }
+  @media (max-width: 680px) {
+    .form-grid, .results-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Policy <span>Generator</span></h1>
+    <p>Personalized high-value life cover — in minutes</p>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="progress-step active"></div>
+    <div class="progress-step"></div>
+    <div class="progress-step"></div>
+    <div class="progress-step"></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step active" id="step1">
+    <div class="card">
+      <h2>Start Your Quote</h2>
+      <p class="subtitle">Tell us the basics. We’ll craft a tailored proposal.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Your Age</label>
+          <input type="number" id="age" min="18" max="70" placeholder="e.g. 42">
+        </div>
+        <div class="form-group">
+          <label>Coverage Amount (USD)</label>
+          <input type="number" id="coverage" min="100000" step="50000" placeholder="e.g. 1000000">
+        </div>
+        <div class="form-group full">
+          <label>Term Length</label>
+          <select id="term">
+            <option value="10">10 years</option>
+            <option value="15">15 years</option>
+            <option value="20" selected>20 years</option>
+            <option value="25">25 years</option>
+            <option value="30">30 years</option>
+            <option value="to99">To age 99</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <div></div>
+        <button onclick="nextStep(2)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" id="step2">
+    <div class="card">
+      <h2>About You</h2>
+      <p class="subtitle">A few more details to refine your quote.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="name" placeholder="Alexander Chen">
+        </div>
+        <div class="form-group">
+          <label>Country of Residence</label>
+          <input type="text" id="country" placeholder="Singapore">
+        </div>
+        <div class="form-group">
+          <label>Smoker Status</label>
+          <select id="smoker">
+            <option value="no">Non-smoker</option>
+            <option value="yes">Smoker</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" onclick="prevStep(1)">Back</button>
+        <button onclick="nextStep(3)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step" id="step3">
+    <div class="card">
+      <h2>Optional Benefits</h2>
+      <p class="subtitle">Enhance your cover (can be adjusted later).</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Critical Illness</label>
+          <select id="ci">
+            <option value="0">Not included</option>
+            <option value="250000">$250,000</option>
+            <option value="500000">$500,000</option>
+            <option value="1000000">$1,000,000</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Disability Cover</label>
+          <select id="disability">
+            <option value="0">Not included</option>
+            <option value="500000">$500,000</option>
+            <option value="1000000">$1,000,000</option>
+            <option value="2000000">$2,000,000</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Indexation (5% annual increase)</label>
+          <select id="indexation">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" onclick="prevStep(2)">Back</button>
+        <button onclick="generateQuote()">Generate Quote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 - Results -->
+  <div class="step" id="step4">
+    <div class="card">
+      <div class="results-hero">
+        <div class="label">Estimated Annual Premium</div>
+        <div class="amount" id="premium">$4,820</div>
+        <div class="label" id="premiumNote">Level premium for the full term</div>
+      </div>
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="k">Life Cover</div>
+          <div class="v" id="resCoverage">$1,000,000</div>
+        </div>
+        <div class="result-item">
+          <div class="k">Term</div>
+          <div class="v" id="resTerm">20 years</div>
+        </div>
+        <div class="result-item">
+          <div class="k">Critical Illness</div>
+          <div class="v" id="resCI">Not included</div>
+        </div>
+        <div class="result-item">
+          <div class="k">Disability</div>
+          <div class="v" id="resDis">Not included</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" onclick="prevStep(3)">Adjust</button>
+        <button onclick="showPDF()">Download Quote PDF</button>
+      </div>
+
+      <div class="pdf-preview" id="pdfPreview" style="display:none;">
+        <h3>Premium Quote Document</h3>
+        <p><strong>Prepared for:</strong> <span id="pdfName">—</span></p>
+        <p><strong>Life Cover:</strong> <span id="pdfCoverage">—</span></p>
+        <p><strong>Term:</strong> <span id="pdfTerm">—</span></p>
+        <p><strong>Annual Premium:</strong> <span id="pdfPremium">—</span></p>
+        <p style="margin-top:16px; color:#a8a29e; font-size:0.9rem;">This is a preliminary illustration. Final terms subject to underwriting and acceptance. Document styled in the premium dark + gold aesthetic.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let current = 1;
+function nextStep(n) {
+  document.getElementById('step'+current).classList.remove('active');
+  current = n;
+  document.getElementById('step'+current).classList.add('active');
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function prevStep(n) {
+  document.getElementById('step'+current).classList.remove('active');
+  current = n;
+  document.getElementById('step'+current).classList.add('active');
+  updateProgress();
+}
+function updateProgress() {
+  document.querySelectorAll('.progress-step').forEach((el, i) => {
+    el.classList.remove('active','done');
+    if (i + 1 < current) el.classList.add('done');
+    else if (i + 1 === current) el.classList.add('active');
+  });
+}
+function generateQuote() {
+  const coverage = parseInt(document.getElementById('coverage').value) || 1000000;
+  const age = parseInt(document.getElementById('age').value) || 40;
+  const smoker = document.getElementById('smoker').value === 'yes';
+  const term = document.getElementById('term').value;
+  let base = coverage * 0.0035 * (1 + (age - 35) * 0.012);
+  if (smoker) base *= 1.65;
+  if (term === 'to99') base *= 1.35;
+  else base *= (1 + (parseInt(term) - 20) * 0.015);
+  const ci = parseInt(document.getElementById('ci').value) || 0;
+  const dis = parseInt(document.getElementById('disability').value) || 0;
+  base += ci * 0.0022 + dis * 0.0014;
+  const premium = Math.round(base);
+  document.getElementById('premium').textContent = '$' + premium.toLocaleString();
+  document.getElementById('resCoverage').textContent = '$' + coverage.toLocaleString();
+  document.getElementById('resTerm').textContent = term === 'to99' ? 'To age 99' : term + ' years';
+  document.getElementById('resCI').textContent = ci ? '$' + ci.toLocaleString() : 'Not included';
+  document.getElementById('resDis').textContent = dis ? '$' + dis.toLocaleString() : 'Not included';
+  nextStep(4);
+}
+function showPDF() {
+  const name = document.getElementById('name').value || 'Client';
+  document.getElementById('pdfName').textContent = name;
+  document.getElementById('pdfCoverage').textContent = document.getElementById('resCoverage').textContent;
+  document.getElementById('pdfTerm').textContent = document.getElementById('resTerm').textContent;
+  document.getElementById('pdfPremium').textContent = document.getElementById('premium').textContent;
+  document.getElementById('pdfPreview').style.display = 'block';
+  document.getElementById('pdfPreview').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
